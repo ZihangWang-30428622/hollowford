@@ -1,0 +1,1759 @@
+<!doctype html>
+<!-- Hollowford, moonlit ford. Senje rides a shaggy mountain goat toward the shallows.
+     Ink black, moss, river slate, ivory, indigo and ember gold. Terrain, creatures and
+     loot sit below the dedicated rider layer. Seat meets the saddle, boots meet the
+     stirrups, reins meet the gauntlets and bridle, and each planted hoof meets the ground. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080b09">
+<meta name="description" content="Ride the ford, fight its creatures, and forge your tack in a character-drawn valley.">
+<title>Hollowford</title>
+<style>
+:root{color-scheme:dark;--ink:#080b09;--paper:#e9e7d6;--muted:#a8ac98;--gold:#e8c587;--line:#494a39;--moss:#a6b99d;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{display:grid;place-items:center;background:#080b09;color:var(--paper);-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:#101410;border:1px solid var(--line);border-radius:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:hover,button:active,button[aria-pressed="true"],button[aria-selected="true"]{color:#fff2d0;border-color:var(--gold);background:#282318}
+[hidden]{display:none!important}
+.stage{position:relative;width:min(100vw,56.25vh,570px);height:auto;aspect-ratio:9/16;overflow:hidden;isolation:isolate;background:#050806;box-shadow:0 0 0 1px #34392c}
+@supports(height:100dvh){.stage{width:min(100vw,56.25dvh,570px)}}
+.world,.rider{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.rider{pointer-events:none;z-index:1}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#060905ef 0%,#080b07a0 10%,transparent 29%,transparent 64%,#070a07c2 89%,#070a07 100%);box-shadow:inset 0 0 60px #02040366}
+.hud{position:absolute;inset:0;pointer-events:none;z-index:2}
+.hud button{pointer-events:auto}
+.hud[data-craft] button{pointer-events:none}
+.mast{position:absolute;top:0;left:0;right:0;padding:clamp(13px,4vw,24px) clamp(13px,4.2vw,24px) 0}
+.mast-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:11px;border-bottom:1px solid #b9985b60}
+.brand{margin:0;color:#f4dfad;text-transform:uppercase;font-size:clamp(19px,5.4vw,31px);letter-spacing:.11em;line-height:1;font-weight:600;text-shadow:0 2px #050805}
+.mast-note{display:flex;justify-content:space-between;align-items:center;margin-top:9px;color:#bbbea7;font-size:clamp(9px,2.55vw,12px);letter-spacing:.11em;text-transform:uppercase}
+.health{display:flex;align-items:center;gap:8px;margin-top:10px;color:#e5c8ad;font-size:clamp(10px,2.65vw,12px)}
+.health meter{width:clamp(66px,23vw,125px);height:9px;appearance:none;background:#241813;border:1px solid #86543e}
+.health meter::-webkit-meter-bar{background:#241813;border:0;border-radius:0}
+.health meter::-webkit-meter-optimum-value{background:#d58565}
+.health meter::-moz-meter-bar{background:#d58565}
+.location{display:flex;align-items:center;gap:7px}
+.location::before{content:'+';color:var(--gold);font-weight:bold}
+.craft-open{align-self:center;display:flex;align-items:center;gap:8px;padding:9px 10px;min-height:35px;color:var(--gold);background:#111510e8;font-size:11px;letter-spacing:.07em}
+kbd{font:inherit;color:#a8ac98}
+.fold{position:absolute;bottom:0;left:0;right:0;padding:0 clamp(13px,4.2vw,24px) clamp(12px,3.4vw,19px)}
+.action-line{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.attack{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:61px;min-width:116px;padding:7px 13px;border:1px solid #efc88a;background:#d5a459;color:#19130b;font-weight:800;font-size:15px;letter-spacing:.075em;box-shadow:inset 0 0 0 3px #624521}
+.attack kbd{font-size:9px;color:#412c16;letter-spacing:.04em}
+.attack[data-swing],.attack:hover,.attack:active{background:#f1cd88;color:#251909}
+.attack[data-swing]{transform:translateY(1px)}
+.dpad{display:grid;grid-template-columns:repeat(3,34px);grid-template-rows:repeat(2,32px);gap:3px;pointer-events:none}
+.dpad button{background:#10160fe8;color:#d9c18d;font-size:16px;touch-action:none;padding:0}
+.dpad button[data-held]{background:#3b3220;border-color:var(--gold);color:#fff0c8}
+.dpad button:first-child{grid-column:2}.dpad button:nth-child(2){grid-column:1}
+.shortcut{margin-top:9px}
+.tally{display:flex;justify-content:space-between;gap:7px;margin:0 0 6px;color:#cfb47e;font-size:clamp(10px,2.65vw,12px);letter-spacing:.045em;font-variant-numeric:tabular-nums}
+.tally b{font-weight:700;color:#f6ddb0}
+.bar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;border:1px solid #a68a50;padding:3px;height:12px;background:#0c0f0a}
+.bar span{background:repeating-linear-gradient(90deg,#caab69 0 2px,#76613c 2px 3px,#ad8b53 3px 4px);opacity:.8}
+.bar span:last-child{opacity:.55}
+.digits{display:grid;grid-template-columns:repeat(10,1fr);margin-top:4px;color:#d0c5a2;font-size:11px;text-align:center;letter-spacing:.05em}
+.toast{display:block;position:absolute;top:14%;left:50%;transform:translateX(-50%);max-width:92%;padding:7px 11px;background:#101710f2;border:1px solid var(--line);color:var(--gold);font-size:11px;white-space:nowrap}
+.craft{position:absolute;inset:11% 2.7% 9%;z-index:3;display:flex;flex-direction:column;background:#070907;border:1px solid #737461;box-shadow:0 16px 50px #000c;color:#dedfce;font-size:12px}
+.game-over{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#070907cf;padding:20px;text-align:center}
+.game-over article{width:min(100%,310px);padding:30px 18px;border:1px solid #a78750;background:#0d110d;box-shadow:0 0 48px #000}
+.game-over h2{margin:0;color:#f4d99c;font-size:26px;letter-spacing:.11em}
+.game-over p{margin:14px 0 22px;color:#d4cbb1;font-size:13px;line-height:1.5}
+.game-over button{min-height:46px;padding:6px 24px;color:#23170c;background:#e2bc77;font-weight:700}
+.game-over button:hover{background:#f2d9a3}
+.craft-head,.craft-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--line);background:#111410}
+.craft-head h2{font-size:13px;margin:0 0 0 2px;font-weight:600;letter-spacing:.08em;color:#f0ead4}
+.craft-head button,.craft-foot button{min-height:30px;padding:4px 8px;font-size:11px;white-space:nowrap}
+.craft-controls{padding:8px 8px 9px;border-bottom:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+.tabs button,.materials button,.runes button{min-width:0;min-height:26px;padding:2px;white-space:nowrap;font-size:clamp(8px,2.25vw,11px)}
+.tabs button[aria-selected=true]{box-shadow:inset 0 -2px #b38d4e}
+.control-label{display:block;margin:9px 0 5px;color:#bfc0ae;font-size:clamp(9px,2.45vw,12px)}
+.runes{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px}
+.runes button{font-size:14px;color:var(--tone);line-height:1}
+.materials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+.materials button{display:flex;gap:4px;justify-content:center;align-items:center;letter-spacing:-.035em}
+.materials .sample{color:var(--tone);font-weight:bold}
+.craft-main{position:relative;min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 29%}
+.preview{position:relative;min-width:0;min-height:0;overflow:hidden;background:#050705}
+.preview canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.preview canvas:active{cursor:grabbing}
+.preview-title{position:absolute;top:9px;left:9px;margin:0;color:#b4b9a3;font-size:9px;letter-spacing:.12em;pointer-events:none}
+.zoom-group{position:absolute;bottom:7px;left:7px;display:flex;gap:4px}
+.zoom-group button{min-width:29px;min-height:28px;padding:0;color:#e6cc99;font-size:14px;background:#111710ea}
+.detail{display:flex;flex-direction:column;min-width:0;border-left:1px solid var(--line);padding:10px 7px;background:#0b0e0a;color:#bfc0ac;font-size:clamp(9px,2.3vw,11px);overflow:auto}
+.detail h3{font-size:inherit;line-height:1.25;font-weight:500;color:#e1d3ac;margin:0 0 9px}
+.detail p{margin:0 0 6px;line-height:1.25;overflow-wrap:anywhere}
+.enchant-slot{display:grid;place-items:center;align-self:flex-start;min-width:30px;height:29px;padding:0 5px;margin-bottom:9px;border-style:dashed;color:var(--gold)}
+.enchant-slot[data-drop]{box-shadow:0 0 0 2px var(--gold)}
+.craft-foot{border-top:1px solid var(--line);border-bottom:0;padding-block:4px;color:#aeb19b}
+.craft-foot span{font-size:clamp(8px,2.02vw,10px);line-height:1.25}
+.craft-foot button{color:#241b0c;background:#e2bc77;border-color:#f0d6a4;font-weight:700;min-width:51px;text-transform:uppercase}
+.craft-foot button:hover{background:#f3d798}
+.mobile-hint{display:none}
+@media(pointer:coarse){
+  .desktop-hint{display:none}.mobile-hint{display:inline}
+  .dpad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,42px)}
+}
+@media(max-width:480px),(max-height:810px){
+  .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .craft{inset:9% 2% 8.5%}
+}
+@media(max-width:370px),(max-height:658px){
+  .materials{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:365px),(max-height:610px){
+  .brand{font-size:18px;letter-spacing:.08em}
+  .mast{padding-top:10px}.mast-row{padding-bottom:7px}
+  .craft-controls{padding:5px}.tabs button,.materials button,.runes button{min-height:22px}
+  .control-label{margin-top:6px;margin-bottom:3px}
+  .craft{inset:8% 1.8% 7%}
+}
+</style>
+</head>
+<body>
+<main class="stage" aria-label="Hollowford game">
+  <canvas class="world" id="world" aria-label="ASCII landscape and hostile creatures"></canvas>
+  <div class="shade"></div>
+  <canvas class="rider" id="rider" aria-label="Senje riding a white mountain goat at the centre of the field"></canvas>
+  <div id="hud" class="hud">
+    <header class="mast">
+      <div class="mast-row">
+        <h1 class="brand">Hollowford</h1>
+        <button class="craft-open" id="open-craft" aria-haspopup="dialog" aria-keyshortcuts="K">CRAFT <kbd>[K]</kbd></button>
+      </div>
+      <div class="mast-note"><span class="location" id="region">Southbank</span><span id="position">N 007 &nbsp; E 000</span></div>
+      <div class="health"><meter id="health" min="0" max="100" value="100" aria-label="Senje's health"></meter><span id="health-number">100 / 100 HP</span></div>
+    </header>
+    <footer class="fold">
+      <div class="action-line">
+        <div class="dpad" aria-label="Ride directions">
+          <button data-direction="up" aria-label="Ride up">^</button>
+          <button data-direction="left" aria-label="Ride left">&lt;</button>
+          <button data-direction="down" aria-label="Ride down">v</button>
+          <button data-direction="right" aria-label="Ride right">&gt;</button>
+        </div>
+        <button class="attack" id="attack" aria-keyshortcuts="Space J">ATTACK <kbd class="desktop-hint">SPACE / J</kbd></button>
+      </div>
+      <div class="shortcut" aria-label="Shortcut bar">
+        <div class="tally" aria-label="Combat totals"><span>GOLD <b id="gold">0</b></span><span>XP <b id="xp">0</b></span><span>KILLS <b id="kills">0</b></span></div>
+        <div class="bar" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="digits" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span></div>
+      </div>
+    </footer>
+    <output class="toast" id="toast" aria-live="polite" hidden>Loadout saved</output>
+  </div>
+  <section class="craft" id="craft" role="dialog" aria-modal="true" aria-labelledby="craft-title" hidden>
+    <header class="craft-head"><h2 id="craft-title">CRAFT · Look</h2><button id="close-craft" aria-keyshortcuts="K Escape">close (K)</button></header>
+    <div class="craft-controls">
+      <div class="tabs" id="tabs" role="tablist" aria-label="Equipment"></div>
+      <span class="control-label" id="rune-label">Runes — drag into a slot (or click)</span>
+      <div class="runes" id="runes" role="group" aria-labelledby="rune-label"></div>
+      <span class="control-label" id="material-label">Material of all the armour</span>
+      <div class="materials" id="materials" role="group" aria-labelledby="material-label"></div>
+    </div>
+    <div class="craft-main" id="equipment-preview" role="tabpanel">
+      <div class="preview">
+        <canvas id="preview" aria-label="Rotating ASCII preview of Senje and the goat. Left and right turn. Plus and minus zoom."></canvas>
+        <p class="preview-title" id="preview-title">MOUNT PREVIEW</p>
+        <div class="zoom-group">
+          <button id="zoom-out" aria-label="Zoom out">-</button><button id="zoom-in" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+      <aside class="detail" id="enchant">
+        <h3>Enchant slots</h3>
+        <button class="enchant-slot" id="slot" aria-label="Empty enchant slot. Drop a rune here." title="Click to clear the rune">[ ]</button>
+        <p id="metal">Metal: as forged</p>
+        <p id="rune-count">Runes: 0 / 0</p>
+        <p id="enchantment">no enchantments</p>
+      </aside>
+    </div>
+    <footer class="craft-foot"><span><span class="desktop-hint">RMB — turn · wheel — zoom · wheel button — move</span><span class="mobile-hint">drag — turn · pinch — zoom</span></span><button id="save">save</button></footer>
+  </section>
+  <section id="game-over" class="game-over" role="dialog" aria-modal="true" aria-labelledby="defeat-title" hidden>
+    <article><h2 id="defeat-title">GAME OVER</h2><p id="run-summary"></p><button id="restart">Restart</button></article>
+  </section>
+</main>
+<script>
+'use strict';
+
+const byId = id => document.getElementById(id);
+const TAU = Math.PI * 2;
+const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+const mix = (a, b, fraction) => a + (b - a) * fraction;
+const angleDelta = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const seed = 284113;
+
+function noise(x, y, salt = 0) {
+  let bits = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(salt + seed, 1597334677);
+  bits = Math.imul(bits ^ (bits >>> 13), 1274126177);
+  return ((bits ^ (bits >>> 16)) >>> 0) / 4294967296;
+}
+
+function randomSource(salt) {
+  let index = 0;
+  return () => noise(index++, salt);
+}
+
+function shade(hex, weight) {
+  const value = parseInt(hex.slice(1), 16);
+  const channels = [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+  return '#' + channels.map(channel => Math.round(clamp(channel * weight, 0, 255)).toString(16).padStart(2, '0')).join('');
+}
+
+const materials = [
+  ['as forged', '', '#5568ac', '#e2bd71'], ['Iron', '#%', '#869487', '#c5bca0'],
+  ['Steel', '@%', '#9aacc4', '#d2dbee'], ['Bronze', '&o.', '#b0784a', '#ecc28c'],
+  ['Silver', '$s.', '#ccd6cd', '#eaebd7'], ['Gold', '8o.', '#c89b49', '#f8da91'],
+  ['Moonsteel', 'O°.', '#78b9c4', '#c7eff0'], ['Nightglass', '#/', '#9575cb', '#bb99f0'],
+  ['Bloodiron', '', '#b15b61', '#f39887'], ['Ossite', '=-.', '#a8aa70', '#e7dfab'],
+  ['Emberstone', '*+.', '#cc794e', '#ffb471'], ['Dragonscale', 'V/\\>', '#5f9f7e', '#bde5af']
+];
+const runes = [
+  ['+', '#e9c176'], ['^', '#ee9b76'], ['*', '#f1e7b7'], ['Z', '#e4df8c'],
+  ['~', '#e29cae'], ['>', '#eab786'], ['/', '#a4c7cb'], ['X', '#bba4e7'],
+  ['V', '#a3bfad'], ['°', '#dfdcea'], ['§', '#aed592']
+];
+const tabs = ['Weapon', 'Helm', 'Shoulders', 'Chest', 'Gloves', 'Legs', 'Boots', 'Look'];
+const storageKey = 'hollowford-loadout-v1';
+
+function readLoadout() {
+  try {
+    const data = JSON.parse(localStorage.getItem(storageKey));
+    if (data && materials[data.material] && (data.rune === -1 || runes[data.rune])) {
+      return { material: Number(data.material), rune: Number(data.rune) };
+    }
+  } catch {}
+  return { material: 0, rune: -1 };
+}
+
+let equipped = readLoadout();
+let draft = { ...equipped };
+let activeTab = 'Look';
+let craftOpen = false;
+
+const worldCanvas = byId('world');
+const riderCanvas = byId('rider');
+const previewCanvas = byId('preview');
+const worldCtx = worldCanvas.getContext('2d', { alpha: false });
+const riderCtx = riderCanvas.getContext('2d');
+const previewCtx = previewCanvas.getContext('2d', { alpha: false });
+const font = '"Courier New",monospace';
+const world = { w: 540, h: 960, scale: 1 };
+const preview = { w: 1, h: 1, scale: 1 };
+
+function resizeSurface(canvas, ctx, surface, width) {
+  const bounds = canvas.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) return;
+  const ratio = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(bounds.width * ratio);
+  canvas.height = Math.round(bounds.height * ratio);
+  surface.w = width;
+  surface.h = width * bounds.height / bounds.width;
+  surface.scale = canvas.width / width;
+  ctx.setTransform(surface.scale, 0, 0, canvas.height / surface.h, 0, 0);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+}
+
+function resize() {
+  resizeSurface(worldCanvas, worldCtx, world, 540);
+  resizeSurface(riderCanvas, riderCtx, world, 540);
+  if (craftOpen) {
+    const bounds = previewCanvas.getBoundingClientRect();
+    resizeSurface(previewCanvas, previewCtx, preview, Math.round(bounds.width * 1.35));
+  }
+}
+
+window.addEventListener('resize', resize);
+if (typeof ResizeObserver === 'function') {
+  new ResizeObserver(resize).observe(document.querySelector('.stage'));
+}
+resize();
+
+const grassChars = '/\\||iil/\\';
+const grassColors = ['#233b30','#324f3d','#3d5a46','#426650','#557357','#5b7e61','#76886d'];
+const waterColors = ['#162824','#1c312d','#243b38','#2a4742','#31524c','#42605a','#55716a'];
+const trees = 'WMMW#@@%&#';
+const stone = 'W#M%&@';
+const fur = 'l|i/\\/f|/';
+const metalGlyphs = '#@%&=HWM';
+const trailColors = ['#82512b','#af682d','#db8a3d','#f1aa51','#ffd17a','#ffe0a3'];
+const fixedColors = ['#313433','#695741','#fff3d8','#e4d4ad','#1e2634','#755450','#fff3d4','#362d36','#ce9f56'];
+const colorCache = new Map();
+
+function modelPalette(material) {
+  if (colorCache.has(material)) return colorCache.get(material);
+  const record = materials[material];
+  const bases = [...fixedColors, record[2], record[3], shade(record[2], .77)];
+  const weights = [.32,.46,.60,.74,.88,1,1.12];
+  const palette = bases.map(base => weights.map(weight => shade(base, weight)));
+  colorCache.set(material, palette);
+  return palette;
+}
+
+// Each surface is a seeded cloud of character samples in mount-local coordinates.
+const model = [];
+const random = randomSource(724);
+function sample(points, x, y, h, material, chars, light, group = 'Look', sway = 0) {
+  points.push({ x, y, h, material, char: chars[(random() * chars.length) | 0], light, group, sway });
+}
+
+function ellipsoid(cx, cy, cz, rx, ry, rz, count, material, chars, group = 'Look') {
+  for (let i = 0; i < count; i++) {
+    const height = 1 - 2 * (i + .5) / count;
+    const angle = i * 2.399963 + random() * .16;
+    const circle = Math.sqrt(1 - height * height);
+    const x = Math.cos(angle) * circle;
+    const y = Math.sin(angle) * circle;
+    const light = clamp(.76 + height * .31 - y * .1 + random() * .21, .17, 1.26);
+    sample(model, cx + x * rx, cy + y * ry, cz + height * rz, material, chars, light, group);
+  }
+}
+
+function strand(points, path, count, material, chars, light = .8, width = .08, group = 'Look', sway = 0) {
+  const layers = path.length - 1;
+  for (let i = 0; i < count; i++) {
+    const t = (i + random() * .65) / count;
+    const segment = Math.min(layers - 1, (t * layers) | 0);
+    const p = path[segment], q = path[segment + 1], part = t * layers - segment;
+    const angle = random() * TAU;
+    const spread = width * Math.sin(Math.PI * mix(.3, .94, t));
+    sample(points, mix(p[0], q[0], part) + Math.cos(angle) * spread,
+      mix(p[1], q[1], part) + Math.sin(angle) * spread,
+      mix(p[2], q[2], part) + random() * width, material, chars,
+      light + random() * .24, group, sway * t);
+  }
+}
+
+// Goat barrel, shoulders, neck, tapered face, jaw and shaggy beard.
+ellipsoid(-.32, 0, 1.43, 1.39, .58, .64, 400, 0, '#%::&.');
+ellipsoid(-1.10, 0, 1.47, .71, .59, .52, 140, 0, '#%m:');
+ellipsoid(.79, 0, 1.59, .72, .48, .59, 145, 2, fur);
+ellipsoid(1.32, 0, 1.91, .55, .37, .65, 195, 2, fur);
+ellipsoid(1.81, 0, 2.35, .48, .32, .43, 178, 2, 'li|/v\\');
+ellipsoid(2.17, 0, 2.16, .39, .23, .24, 126, 2, 'ivl:-/');
+ellipsoid(2.43, 0, 2.12, .16, .20, .12, 57, 4, 'm:.;');
+ellipsoid(2.20, 0, 1.95, .24, .18, .16, 61, 3, '|l/;');
+for (let i = 0; i < 26; i++) {
+  const side = (random() - .5) * .32;
+  strand(model, [[2.2,side,2.03],[2.17,side*.84,1.81],[2.03,side*.40,1.63+random()*.10]], 5, 2, '|li/', .8, .035);
+}
+for (const side of [-1, 1]) {
+  ellipsoid(1.97, side*.269, 2.4, .08,.036,.049, 25, 4, 'oo.');
+  sample(model, 1.987, side*.301, 2.415, 10, '.', 1.22);
+  ellipsoid(1.57, side*.30, 2.44, .19,.12,.08, 56, 3, 'V/\\.');
+  strand(model, [[1.69,side*.18,2.64],[1.54,side*.27,2.89],[1.34,side*.30,2.98],[1.19,side*.34,2.87]], 37, 3, 'c)/|', .80, .10);
+  strand(model, [[1.62,side*.23,2.75],[1.44,side*.28,2.93],[1.26,side*.31,2.92]], 13, 1, '-=.', .84, .06);
+  for (let i = 0; i < 41; i++) {
+    const u = .68 + random() * .95, s = side * (.27 + random() * .25);
+    const top = 2.05 + (u - .7) * .46 + random() * .19;
+    strand(model, [[u,s*.7,top],[u-.12,s,top-.26],[u-.25,s*1.06,top-.46-random()*.25]], 7, 2, fur, .69 + random()*.33, .045, 'Look', .15);
+  }
+  for (let i = 0; i < 23; i++) {
+    const u = -1.52 + random() * .57, s = side * (.31 + random() * .23);
+    strand(model, [[u,s*.7,1.91],[u-.21,s,1.63],[u-.29,s,1.24+random()*.2]], 6, 2, fur, .56 + random()*.28, .035, 'Look', .20);
+  }
+}
+for (let i = 0; i < 48; i++) {
+  const lateral = (random() - .5) * .42;
+  strand(model, [[-1.54,lateral*.44,1.79],[-1.87,lateral*.78,1.57],[-2.14,lateral,1.08],[-2.29-random()*.15,lateral*.50,.71+random()*.25]], 10, 2, fur, .6 + random()*.32, .07, 'Look', .92);
+}
+
+// The draped tack follows both sides of the barrel, with a separate point-sampled hem.
+for (const side of [-1, 1]) {
+  const cloth = (u, t) => {
+    const corner = 1 - ((u + .24) / 1.29) ** 2;
+    const bottom = 1.27 - .34 * corner;
+    return [u, side * (.43 + .176 * Math.sin(t * 2.4) + .043 * Math.cos(u * 11)), mix(1.99, bottom, t)];
+  };
+  for (let i = 0; i < 360; i++) {
+    const u = -1.28 + random() * 2.05;
+    const t = random();
+    const p = cloth(u, t);
+    sample(model, ...p, 9, '#=MH%:·', .52 + .18*Math.sin(t*19) + random()*.22, 'Chest');
+  }
+  for (let i = 0; i < 100; i++) {
+    const p = cloth(-1.29 + random()*2.07, .945 + random()*.055);
+    sample(model, ...p, 10, '+-=:.', .67 + random()*.39, 'Chest');
+  }
+  for (const u of [-1.28,.77]) {
+    const points = [cloth(u,.03),cloth(u,.53),cloth(u,1)];
+    strand(model, points, 27, 10, '|:+', .73, .025, 'Chest');
+  }
+  ellipsoid(-.29, side*.653, 1.28, .21,.032,.19, 55, 10, 'o+x:', 'Chest');
+  strand(model, [[.06,side*.47,1.99],[-.03,side*.66,1.48],[.07,side*.64,1.18]], 34, 1, '|:l', .78, .046, 'Boots');
+  ellipsoid(.12, side*.64, 1.14, .17,.075,.07, 44, 10, 'uU=', 'Boots');
+  strand(model, [[.67,side*.47,2.79],[1.10,side*.37,2.53],[1.70,side*.26,2.19],[2.31,side*.22,2.14]], 65, 1, '-\\:=', .63, .038, 'Gloves');
+  strand(model, [[2.04,side*.24,2.31],[2.19,side*.21,2.24],[2.31,side*.22,2.14]], 23, 8, ':.-', .84, .033);
+}
+ellipsoid(-.16, 0, 1.99, .73,.42,.14, 97, 1, 'm#%=');
+ellipsoid(-.67, 0, 2.08, .19,.38,.13, 65, 8, ':=m');
+
+// Senje's seat, bent legs, armour plates, forward hands, and slung spear.
+ellipsoid(-.13, 0, 2.15, .38,.36,.24, 120, 11, metalGlyphs, 'Legs');
+ellipsoid(.00, 0, 2.57, .35,.32,.52, 195, 9, metalGlyphs, 'Chest');
+ellipsoid(.15, 0, 2.76, .24,.31,.22, 125, 11, metalGlyphs, 'Chest');
+ellipsoid(.09, 0, 3.00, .14,.16,.16, 58, 4, '\\l:', 'Helm');
+ellipsoid(.20, 0, 3.26, .26,.24,.31, 174, 9, 'MH#|=%', 'Helm');
+ellipsoid(.404, 0, 3.21, .063,.178,.11, 76, 4, '==-|', 'Helm');
+strand(model, [[.46,-.16,3.255],[.47,0,3.26],[.46,.16,3.255]], 22, 10, '.-', .68, .016, 'Helm');
+strand(model, [[.16,0,3.49],[.10,0,3.65],[-.12,0,3.62],[-.26,0,3.51]], 41, 11, 'li/\\', .94, .07, 'Helm', .21);
+for (const side of [-1, 1]) {
+  ellipsoid(.04, side*.32, 2.82, .26,.17,.20, 119, 9, metalGlyphs, 'Shoulders');
+  strand(model, [[-.13,side*.42,2.84],[.06,side*.475,2.94],[.24,side*.42,2.85]], 26, 10, '=.:', .75, .032, 'Shoulders');
+  strand(model, [[.09,side*.31,2.75],[.28,side*.45,2.49],[.60,side*.48,2.75]], 122, 11, metalGlyphs, .69, .122, 'Gloves');
+  ellipsoid(.66, side*.47, 2.77, .117,.103,.095, 69, 9, 'm#%', 'Gloves');
+  strand(model, [[-.20,side*.22,2.17],[.29,side*.53,1.73],[.14,side*.65,1.24]], 163, 11, 'MH#%=:', .72, .142, 'Legs');
+  ellipsoid(.34, side*.55, 1.71, .138,.117,.17, 76, 9, metalGlyphs, 'Legs');
+  ellipsoid(.18, side*.642, 1.22, .19,.106,.11, 75, 4, 'm##:', 'Boots');
+}
+strand(model, [[-.02,.54,1.88],[-.68,.26,2.91],[-1.34,-.026,3.94]], 140, 8, '|/l\\', .78, .033, 'Weapon');
+strand(model, [[-1.32,-.02,3.91],[-1.49,-.10,4.18],[-1.60,-.15,4.35]], 47, 6, '^/\\|', .92, .091, 'Weapon');
+strand(model, [[.27,-.21,2.94],[.34,0,2.63],[.22,.21,2.39]], 39, 1, '/\\|', .77, .045, 'Chest');
+
+// The stride deforms four leg surfaces. Upper and lower phases meet at the joint.
+const legs = [
+  { u: .98, side: -.36, phase: 0, front: true },
+  { u: .98, side: .36, phase: .5, front: true },
+  { u: -1.13, side: -.40, phase: .5, front: false },
+  { u: -1.13, side: .40, phase: 0, front: false }
+];
+const legSamples = [];
+for (let i=0; i<108; i++) {
+  legSamples.push({ t: random(), angle: random()*TAU, r: .80 + random()*.25, light: random()*.3,
+    char: fur[(random()*fur.length)|0] });
+}
+
+function hoofPose(leg, gait, motion) {
+  const phase = (gait / TAU + leg.phase) % 1;
+  if (phase < .59) {
+    return { u: leg.u + mix(.53, -.50, phase/.59)*motion, side: leg.side, h: .08, planted: true };
+  }
+  const t = (phase - .59) / .41;
+  return { u: leg.u + mix(-.50,.53,t*t*(3-2*t))*motion, side: leg.side,
+    h: .08 + Math.sin(t * Math.PI)*.56*motion, planted: false };
+}
+
+function legSurface(leg, foot, bob, draw) {
+  const hip = [leg.u + (leg.front ? -.07 : -.12), leg.side*.85, 1.54+bob];
+  const knee = [mix(hip[0],foot.u,.46)+(leg.front ? -.19 : .29), leg.side*.94, .83+foot.h*.52+bob*.28];
+  const base = [foot.u, foot.side, foot.h];
+  for (const point of legSamples) {
+    const upper = point.t < .58;
+    const a = upper ? hip : knee, b = upper ? knee : base;
+    const fraction = upper ? point.t/.58 : (point.t-.58)/.42;
+    const taper = upper ? mix(.212,.112,fraction) : mix(.112,.068,fraction);
+    const x = mix(a[0],b[0],fraction) + Math.cos(point.angle)*taper*point.r;
+    const y = mix(a[1],b[1],fraction) + Math.sin(point.angle)*taper*point.r;
+    draw(x,y,mix(a[2],b[2],fraction), upper || fraction > .53 ? 3 : 1,
+      point.char, .46 + point.light + (leg.side > 0 ? .09 : 0), 'Boots');
+  }
+  for (let i=0; i<15; i++) {
+    const angle = i * 2.399963;
+    draw(base[0]+Math.cos(angle)*.128,base[1]+Math.sin(angle)*.095,base[2]+(i%4)*.038,
+      10, i%3 ? ':' : '=', .84 + (i%4)*.11, 'Boots');
+  }
+}
+
+const startPose = { x:0, y:7, yaw:1.52 };
+const player = { ...startPose, speed:0, gait:0, feet:[false,false,false,false] };
+const camera = { x:startPose.x, y:startPose.y, yaw:.045 };
+let worldTime = 0;
+let worldFocus = 'Southbank';
+const keys = new Set();
+const touchDirections = new Map();
+const effects = [];
+const riverEdge = [24, 43];
+
+function banks(x) {
+  const bend = Math.sin(x*.035)*2.55 + Math.sin(x*.083)*.72;
+  return [riverEdge[0] + bend, riverEdge[1] + bend];
+}
+function inWater(x,y) {
+  const bank = banks(x);
+  return y > bank[0] && y < bank[1];
+}
+
+const CHUNK = 24;
+const STEP = .62;
+const chunks = new Map();
+
+function buildChunk(cx, cy) {
+  const grass = [], water = [], objects = [];
+  for (let iy = cy*CHUNK; iy < (cy+1)*CHUNK; iy++) {
+    for (let ix = cx*CHUNK; ix < (cx+1)*CHUNK; ix++) {
+      const n = noise(ix,iy,1);
+      const x = (ix + .1 + noise(ix,iy,2)*.84)*STEP;
+      const y = (iy + .1 + noise(ix,iy,3)*.84)*STEP;
+      const [south, north] = banks(x);
+      if (y > south && y < north) {
+        const near = Math.min(y-south,north-y);
+        const row = Math.floor(y / 1.41);
+        const rowPattern = Math.sin(x*.65 + row*.83) * .5 + .5;
+        if (n > (near < 1.3 ? .17 : .34 + rowPattern*.40)) {
+          const dusk = Math.sin(x*.33 + Math.sin(row*.36)*2);
+          const reflect = near < 8.5 && n > .77 && (dusk > .6 || Math.abs(x+7) < 2.3);
+          water.push({ x, y: row*1.41+.58, n, reflect, near, tint: clamp(((n-.4)*9)|0,0,6) });
+        }
+        continue;
+      }
+      const field = Math.sin(x*.43+Math.sin(y*.26)*2)*.5 + Math.cos(y*.39-x*.15)*.5;
+      const clear = Math.abs(Math.sin(y*.075)*3+1-x) < 1.4 && y < south;
+      if (n < (clear ? .19 : .068)) continue;
+      const tint = clamp(Math.floor(2.6 + field*1.8 + noise(ix,iy,4)*2.7),0,6);
+      const nearBank = Math.min(Math.abs(y-south),Math.abs(y-north)) < 1.6;
+      const flower = noise(ix,iy,5);
+      let color = grassColors[tint];
+      let glyph = grassChars[Math.floor(n*grassChars.length)];
+      let h = .11 + noise(ix,iy,7)*.28;
+      if (flower > .962) {
+        color = n > .5 ? '#bcc5a0' : '#829d81';
+        glyph = n > .5 ? '*' : 'o';
+        h = .27;
+      } else if (field < -.65 && flower > .79 && y < south) {
+        color = n > .65 ? '#9e6538' : '#694a33';
+        glyph = '/';
+      } else if (nearBank && n > .78) {
+        color = '#798361'; glyph = '|'; h *= 1.4;
+      }
+      grass.push({x,y,h,color,glyph,scale: .72+noise(ix,iy,9)*.48});
+    }
+  }
+
+  const planted = [
+    [-16,10,3.8,0], [16,16,2.9,0], [-15,49,4.3,0], [11,50,3.9,0],
+    [8,4,1.46,1], [-10,19,1.38,1], [17,56,2.0,1], [-4,61,3.3,0],
+    [-16,-8,3.0,0], [16,-10,3.9,0], [7,-9,1.45,1], [-8,-11,1.4,1]
+  ];
+  for (const record of planted) {
+    if (Math.floor(record[0]/(CHUNK*STEP)) === cx && Math.floor(record[1]/(CHUNK*STEP)) === cy) objects.push(record);
+  }
+  const n = noise(cx,cy,91);
+  const x = (cx + .13 + noise(cx,cy,32)*.74)*CHUNK*STEP;
+  const y = (cy + .13 + noise(cx,cy,63)*.74)*CHUNK*STEP;
+  if (n > .39 && !inWater(x,y) && (Math.abs(x) > 13 || y > 59 || y < -11)) {
+    const rock = n < .64 ? 1 : 0;
+    objects.push([x,y,rock ? 1.1+n*1.9 : 2.5+n*2.2,rock]);
+  }
+  return {grass, water, cx, cy, objects: objects.map(makeObject), terrain:null};
+}
+
+function makeObject([x,y,size,rock]) {
+  const rnd = randomSource((x * 931 + y * 1199) | 0);
+  const crown = [];
+  const branches = rock ? [[0,0,.31,1]] : [[-.43,.17,.74,.67],[.38,-.11,.78,.71],[.04,.24,1.24,.66],[.07,-.24,.6,.68],[.13,.34,.90,.61]];
+  const colors = rock ? ['#2b3934','#40504a','#59665d','#747c6d','#9a9d86']
+    : ['#1b3129','#2d4737','#435848','#5b7060','#829383'];
+  if (!rock) {
+    for (let i=0;i<28;i++) {
+      crown.push([x+(rnd()-.5)*.48,y+(rnd()-.5)*.51,rnd()*size*.97,i%2?'|':'i','#5c5240']);
+    }
+  }
+  const count = rock ? Math.round(size * 51) : Math.round(size * 23);
+  for (const [dx,dy,dz,width] of branches) {
+    for (let i = 0; i < count; i++) {
+      const hz = 1 - 2*(i+.5)/count;
+      const arc = i*2.399963 + rnd()*.25;
+      const radius = Math.sqrt(1-hz*hz);
+      const ux = Math.cos(arc)*radius, uy = Math.sin(arc)*radius;
+      const str = rock ? stone : trees;
+      const color = colors[clamp(Math.floor(2 + hz*1.7 - uy*.7 + rnd()),0,4)];
+      crown.push([x+size*(dx+ux*width), y+size*(dy+uy*width*(rock?.72:1)),
+        Math.max(.03,size*(dz+hz*width*(rock?.39:.57))), str[(rnd()*str.length)|0], color]);
+    }
+  }
+  return {x,y,size,crown,rock,sprites:new Map()};
+}
+
+function nearbyChunks(radiusX, radiusY) {
+  const unit = CHUNK * STEP;
+  const chunksInView = [];
+  for (let cy=Math.floor((camera.y-radiusY)/unit);cy<=Math.floor((camera.y+radiusY)/unit);cy++) {
+    for (let cx=Math.floor((camera.x-radiusX)/unit);cx<=Math.floor((camera.x+radiusX)/unit);cx++) {
+      const id = cx + ',' + cy;
+      if (!chunks.has(id)) chunks.set(id,buildChunk(cx,cy));
+      chunksInView.push(chunks.get(id));
+    }
+  }
+  if (chunks.size > 110) {
+    const keep = new Set(chunksInView);
+    for (const [id,chunk] of chunks) {
+      if (!keep.has(chunk)) chunks.delete(id);
+    }
+  }
+  return chunksInView;
+}
+
+const atlas = new Map();
+const ATLAS_EDGE = 768;
+let atlasPage;
+
+function atlasBlock(width,height) {
+  if (atlasPage && atlasPage.x+width>ATLAS_EDGE) {
+    atlasPage.x=0;
+    atlasPage.y+=atlasPage.row;
+    atlasPage.row=0;
+  }
+  if (!atlasPage || atlasPage.y+height>ATLAS_EDGE) {
+    const canvas = document.createElement('canvas');
+    canvas.width = ATLAS_EDGE;
+    canvas.height = ATLAS_EDGE;
+    atlasPage = {canvas,ctx:canvas.getContext('2d'),x:0,y:0,row:0};
+    atlasPage.ctx.textAlign = 'center';
+    atlasPage.ctx.textBaseline = 'middle';
+  }
+  const block = {canvas:atlasPage.canvas,brush:atlasPage.ctx,x:atlasPage.x,y:atlasPage.y,width,height};
+  atlasPage.x+=width;
+  atlasPage.row=Math.max(atlasPage.row,height);
+  return block;
+}
+
+function glyph(ctx, character, x, y, size, color, glow = false) {
+  const rounded = Math.max(4, Math.round(size));
+  const colorKey = color + character + rounded + (glow ? '*' : '');
+  let stamp = atlas.get(colorKey);
+  if (!stamp) {
+    if (atlas.size > 4500) {
+      atlas.clear();
+      atlasPage = undefined;
+    }
+    const pad = glow ? rounded*1.5 : 4;
+    const width = Math.ceil((rounded + pad)*1.65), height = Math.ceil((rounded + pad + 1)*1.65);
+    stamp = atlasBlock(width,height);
+    const brush = stamp.brush;
+    brush.font = Math.round(rounded*1.65) + 'px ' + font;
+    brush.fillStyle = color;
+    brush.shadowColor = glow ? color : 'transparent';
+    brush.shadowBlur = glow ? rounded*.84 : 0;
+    brush.fillText(character,stamp.x+width/2,stamp.y+height/2);
+    atlas.set(colorKey,stamp);
+  }
+  const width = stamp.width/1.65, height = stamp.height/1.65;
+  ctx.drawImage(stamp.canvas,stamp.x,stamp.y,stamp.width,stamp.height,x-width*.5,y-height*.5,width,height);
+}
+
+function textAt(ctx, value, x, y, size, color) {
+  ctx.font = '600 ' + size + 'px ' + font;
+  ctx.fillStyle = color;
+  ctx.fillText(value,x,y);
+}
+
+function riderProject(yaw, viewYaw, scale, x, y, tilt = .77) {
+  const delta = yaw - viewYaw;
+  const s = Math.sin(delta), c = Math.cos(delta);
+  return (u, v, h) => {
+    const depth = u*c - v*s;
+    return [x+(u*s+v*c)*scale, y-(depth*tilt+h*.87)*scale, h*.68-depth*.82];
+  };
+}
+
+function renderMount(ctx, { x, y, scale, yaw, view, gait, movement, clock, outfit,
+  mounted = false, steelSwing = null, reflection = false, focus = 'Look', tilt = .77 }) {
+  const bob = Math.sin(gait*2)*.20*movement + Math.sin(clock*2.1)*.028;
+  const palette = modelPalette(outfit.material);
+  const project = riderProject(yaw,view,scale,x,y,tilt);
+  const cellX = Math.max(1.8,scale*(mounted ? .115 : .137));
+  const cellY = Math.max(2.3,scale*(mounted ? .142 : .161));
+  const pixels = new Map();
+  const originX = x - Math.ceil(5*scale/cellX)*cellX;
+  const originY = y - Math.ceil(6.5*scale/cellY)*cellY;
+
+  function plot(u,v,h,material,character,light,group) {
+    const p = project(u,v,reflection ? -h*.56 : h);
+    if (reflection) {
+      p[0] += Math.sin(p[1]*.15+clock*3)*scale*.075;
+      p[1] += scale*.09;
+    }
+    const xi = Math.round((p[0]-originX)/cellX), yi = Math.round((p[1]-originY)/cellY);
+    const id = yi*140+xi, previous = pixels.get(id);
+    if (previous && previous.depth > p[2]) return;
+    const focusLight = focus === 'Look' || focus === group ? 1 : .84;
+    const value = clamp(Math.round((light*focusLight+(mounted ? .12 : 0))*5),0,6);
+    const color = palette[material][reflection ? Math.min(value,3) : value];
+    pixels.set(id,{ x: originX+xi*cellX, y: originY+yi*cellY, character, depth:p[2], color, material });
+  }
+
+  for (const leg of legs) {
+    const foot = hoofPose(leg,gait,movement);
+    legSurface(leg,foot,bob,plot);
+  }
+  for (const point of model) {
+    const swing = Math.sin(clock*3.1 - point.sway*2)*point.sway*(.12+movement*.16);
+    if (steelSwing && point.group === 'Weapon') {
+      const pose = clamp(steelSwing.age/.42,0,1);
+      const arc = mix(-1.52,1.06,pose);
+      const gripX = .52 + Math.cos(arc)*.42, gripY = .34+Math.sin(arc)*.55;
+      const length = (point.h-2.48)*1.43;
+      plot(gripX+Math.cos(arc)*length,gripY+Math.sin(arc)*length,2.74+bob+length*.18,
+        point.material,point.char,point.light,point.group);
+      continue;
+    }
+    if (steelSwing && point.group === 'Gloves' && point.y>.24 && point.x<.84) {
+      const arc = mix(-1.52,1.06,clamp(steelSwing.age/.42,0,1));
+      const extension = clamp((point.x-.15)/.53,0,1);
+      plot(point.x+extension*(Math.cos(arc)*.42-.14),point.y+extension*Math.sin(arc)*.55,
+        point.h+bob+.04,point.material,point.char,point.light,point.group);
+      continue;
+    }
+    plot(point.x,point.y+swing,point.h+bob+Math.sin(clock*2.7-point.sway)*point.sway*.06,
+      point.material,point.char,point.light,point.group);
+  }
+
+  if (reflection) ctx.globalAlpha = .25;
+  for (const point of pixels.values()) {
+    const width = scale*(point.material === 2 ? .34 : .32);
+    glyph(ctx, reflection ? (point.material >= 9 ? '=' : '-') : point.character,
+      point.x,point.y,width,point.color);
+  }
+  if (reflection) {
+    ctx.globalAlpha = 1;
+    return;
+  }
+
+  const rune = outfit.rune === -1 ? '*' : runes[outfit.rune][0];
+  const runeColor = outfit.rune === -1 ? '#ffd58b' : runes[outfit.rune][1];
+  for (let i=0;i<legs.length;i++) {
+    const foot = hoofPose(legs[i],gait,movement);
+    const p = project(foot.u,foot.side,foot.h);
+    const visibility = .74 + Math.sin(clock*6+i*2)*.20;
+    ctx.globalAlpha = visibility*.58;
+    glyph(ctx,rune,p[0],p[1]+scale*.13,scale*.73,'#d4843e',true);
+    ctx.globalAlpha = visibility;
+    glyph(ctx,rune,p[0],p[1],scale*.49,runeColor,true);
+    ctx.globalAlpha = visibility*.8;
+    glyph(ctx,rune,p[0]+scale*.21,p[1]+scale*.18,scale*.31,'#ffd184');
+  }
+  ctx.globalAlpha = 1;
+}
+
+function rideVector() {
+  const held = new Set(touchDirections.values());
+  for (const key of keys) held.add(keyDirections[key]);
+  return [Number(held.has('right'))-Number(held.has('left')), Number(held.has('up'))-Number(held.has('down'))];
+}
+
+function kick(leg, foot) {
+  const sine = Math.sin(player.yaw), cosine = Math.cos(player.yaw);
+  const x = player.x + (foot.u*sine+foot.side*cosine)*MOUNT_SIZE;
+  const y = player.y + (foot.u*cosine-foot.side*sine)*MOUNT_SIZE;
+  const wet = inWater(x,y);
+  const rune = equipped.rune === -1 ? '*' : runes[equipped.rune][0];
+  for (let i=0;i<10;i++) {
+    const n = noise((x*1000)|0, (worldTime*500)|0, i+252);
+    const life = .54+n*.95;
+    effects.push({ x:x+(n-.5)*.33,y:y+(n-.5)*.36,h:.06, vx:(n-.5)*1.3-sine*.85,
+      vy:(noise(i,(y*616)|0,123)-.5)*1.3-cosine*.85, rise:n*.85, age:0, life,
+      rune:i%3===0 ? rune : i%3===1 ? '.' : '+', wet });
+  }
+  if (wet) spray(x,y,leg.side);
+}
+
+function updateWorld(dt) {
+  worldTime += dt;
+  let [dx,dy] = rideVector();
+  const running = dx !== 0 || dy !== 0;
+  const wet = inWater(player.x,player.y);
+  const targetSpeed = running ? (wet ? 8.0 : 12.4) : 0;
+  player.speed = mix(player.speed,targetSpeed,1-Math.exp(-dt*(running ? 7 : 11)));
+  if (running) {
+    const length = Math.hypot(dx,dy);
+    dx /= length;
+    dy /= length;
+    const a = camera.yaw;
+    const moveX = dx*Math.cos(a)+dy*Math.sin(a);
+    const moveY = dy*Math.cos(a)-dx*Math.sin(a);
+    const aim = battle.swing ? battle.swing.yaw : Math.atan2(moveX,moveY);
+    player.yaw += angleDelta(player.yaw,aim)*(1-Math.exp(-dt*12));
+    player.x += moveX*player.speed*dt;
+    player.y += moveY*player.speed*dt;
+  }
+  if (!running && battle.swing) {
+    player.yaw += angleDelta(player.yaw,battle.swing.yaw)*(1-Math.exp(-dt*15));
+  }
+  const motion = clamp(player.speed/10,0,1);
+  if (player.speed > .45) {
+    player.gait += dt*(2.1+motion*12.1);
+    legs.forEach((leg,i) => {
+      const foot = hoofPose(leg,player.gait,motion);
+      if (foot.planted && !player.feet[i] && motion > .25) kick(leg,foot);
+      player.feet[i] = foot.planted;
+    });
+  }
+  const orbit = reducedMotion.matches ? 0 : Math.sin(worldTime*.28)*.105;
+  const targetYaw = Math.sin(player.yaw)*.21 + Math.cos(player.yaw)*.095 + orbit;
+  camera.yaw += angleDelta(camera.yaw,targetYaw)*(1-Math.exp(-dt*1.35));
+  camera.x = player.x;
+  camera.y = player.y;
+  for (let i=effects.length-1;i>=0;i--) {
+    const particle = effects[i];
+    particle.age += dt;
+    if (particle.age >= particle.life) effects.splice(i,1);
+    else {
+      particle.x += particle.vx*dt;
+      particle.y += particle.vy*dt;
+      particle.h += particle.rise*dt;
+    }
+  }
+  const [south,north] = banks(player.x);
+  const region = player.y < south ? 'Southbank' : player.y > north ? 'Northbank' : 'The Shallows';
+  if (region !== worldFocus) {
+    byId('region').textContent = region;
+    worldFocus = region;
+  }
+}
+
+function formatCoordinate(value, negative, positive) {
+  return (value < 0 ? negative : positive) + ' ' + String(Math.abs(Math.round(value))).padStart(3,'0');
+}
+let displayedGrid = '';
+function updateGrid() {
+  const grid = formatCoordinate(player.y,'S','N') + '  ' + formatCoordinate(player.x,'W','E');
+  if (grid !== displayedGrid) {
+    byId('position').textContent = grid;
+    displayedGrid = grid;
+  }
+}
+
+const WORLD_SCALE = 16.25;
+const TILT = .72;
+const MOUNT_SIZE = 3.56;
+const MOUNT_SCALE = WORLD_SCALE*MOUNT_SIZE;
+const CHUNK_SPAN = CHUNK * STEP;
+const TILE_PAD = 12;
+const TILE_RATIO = 1.2;
+
+function spriteSurface(width, height) {
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil(width*TILE_RATIO);
+  canvas.height = Math.ceil(height*TILE_RATIO);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(TILE_RATIO,0,0,TILE_RATIO,0,0);
+  return { canvas,ctx,width:canvas.width/TILE_RATIO,height:canvas.height/TILE_RATIO };
+}
+
+function terrainSprite(chunk) {
+  if (chunk.terrain) return chunk.terrain;
+  const sprite = spriteSurface(CHUNK_SPAN*WORLD_SCALE+TILE_PAD*2,CHUNK_SPAN*WORLD_SCALE*TILT+TILE_PAD*2);
+  const originX = chunk.cx*CHUNK_SPAN, originY = (chunk.cy+1)*CHUNK_SPAN;
+  for (const point of chunk.grass) {
+    glyph(sprite.ctx,point.glyph,TILE_PAD+(point.x-originX)*WORLD_SCALE,
+      TILE_PAD+((originY-point.y)*TILT-point.h*.87)*WORLD_SCALE,14*point.scale,point.color);
+  }
+  for (const point of chunk.water) {
+    const x = TILE_PAD+(point.x-originX)*WORLD_SCALE;
+    const y = TILE_PAD+(originY-point.y)*TILT*WORLD_SCALE;
+    const color = point.reflect ? '#677f72' : waterColors[point.tint];
+    const symbol = point.n > .73 ? '=' : '-';
+    glyph(sprite.ctx,symbol,x,y,point.reflect ? 16 : 13,color);
+    if (point.reflect && point.near < 4) glyph(sprite.ctx,'-',x+6,y,11,'#526559');
+  }
+  chunk.terrain = sprite;
+  return sprite;
+}
+
+function objectSprite(object) {
+  const key = Math.round(camera.yaw/.115);
+  if (object.sprites.has(key)) return object.sprites.get(key);
+  const angle = key*.115;
+  const c = Math.cos(angle), s = Math.sin(angle);
+  const radiusX = Math.ceil(object.size*WORLD_SCALE*1.17+15);
+  const radiusY = Math.ceil(object.size*WORLD_SCALE*1.95+13);
+  const sprite = spriteSurface(radiusX*2,radiusY+radiusX);
+  const points = object.crown.map(point => {
+    const dx = point[0]-object.x, dy = point[1]-object.y;
+    const depth = dx*s+dy*c;
+    return {point,x:radiusX+(dx*c-dy*s)*WORLD_SCALE,
+      y:radiusY-(depth*TILT+point[2]*.87)*WORLD_SCALE,depth:-depth+point[2]*.7};
+  }).sort((first,second) => first.depth-second.depth);
+  for (const entry of points) {
+    glyph(sprite.ctx,entry.point[3],entry.x,entry.y,object.rock ? 10 : 12,entry.point[4]);
+  }
+  sprite.x = radiusX;
+  sprite.y = radiusY;
+  object.sprites.set(key,sprite);
+  if (object.sprites.size > 3) object.sprites.delete(object.sprites.keys().next().value);
+  return sprite;
+}
+
+const mountFrame = spriteSurface(484,438);
+
+function mountGroundY() {
+  return world.h*.5+MOUNT_SCALE*1.61;
+}
+
+function drawRider() {
+  const cx = world.w*.5, cy = mountGroundY();
+  const frameX = 242, frameY = 276;
+  riderCtx.clearRect(0,0,world.w,world.h);
+  mountFrame.ctx.clearRect(0,0,mountFrame.width,mountFrame.height);
+  renderMount(mountFrame.ctx,{x:frameX,y:frameY,scale:MOUNT_SCALE,yaw:player.yaw,view:camera.yaw,
+    gait:player.gait,movement:clamp(player.speed/10,0,1),clock:worldTime,outfit:equipped,
+    mounted:true,steelSwing:battle.swing,tilt:TILT});
+  riderCtx.shadowColor = battle.hurt>.63 ? '#ffbea3' : '#b8843b';
+  riderCtx.shadowBlur = (battle.hurt>.63 ? 20 : 13)*world.scale;
+  riderCtx.drawImage(mountFrame.canvas,cx-frameX,cy-frameY,mountFrame.width,mountFrame.height);
+  riderCtx.shadowBlur = 0;
+  const labelY = cy-MOUNT_SCALE*3.79;
+  riderCtx.fillStyle = '#050605';
+  riderCtx.fillRect(cx-38,labelY-13,76,25);
+  textAt(riderCtx,'Senje',cx,labelY,20,'#ffffff');
+}
+
+function drawWorld() {
+  const { w,h } = world;
+  const ctx = worldCtx;
+  const centerX = w*.5, centerY = mountGroundY();
+  const c = Math.cos(camera.yaw), s = Math.sin(camera.yaw);
+  const project = (x,y,z=0) => {
+    const dx = x-camera.x, dy = y-camera.y;
+    return [centerX+(dx*c-dy*s)*WORLD_SCALE,centerY-((dx*s+dy*c)*TILT+z*.87)*WORLD_SCALE];
+  };
+  const chunksInView = nearbyChunks(44,66);
+  const objects = [];
+  const actor = project(player.x,player.y);
+  ctx.fillStyle = '#050806';
+  ctx.fillRect(0,0,w,h);
+  for (const chunk of chunksInView) {
+    const mid = project((chunk.cx+.5)*CHUNK_SPAN,(chunk.cy+.5)*CHUNK_SPAN);
+    if (mid[0] > -187 && mid[0] < w+187 && mid[1] > -142 && mid[1] < h+142) {
+      const p = project(chunk.cx*CHUNK_SPAN,(chunk.cy+1)*CHUNK_SPAN);
+      const sprite = terrainSprite(chunk);
+      ctx.save();
+      ctx.transform(c,-s*TILT,s/TILT,c,p[0],p[1]);
+      ctx.drawImage(sprite.canvas,-TILE_PAD,-TILE_PAD,sprite.width,sprite.height);
+      ctx.restore();
+      for (let i=0;i<chunk.water.length;i+=9) {
+        const point = chunk.water[i];
+        const pulse = Math.sin(worldTime*1.1+point.n*8+point.y*.12);
+        if (pulse < .25) continue;
+        const pos = project(point.x+pulse*.23,point.y);
+        ctx.globalAlpha = pulse*.61;
+        glyph(ctx,point.reflect ? '=' : '-',pos[0],pos[1],13,'#627e6f');
+      }
+      ctx.globalAlpha = 1;
+    }
+    for (const object of chunk.objects) {
+      const p = project(object.x,object.y);
+      if (p[0] > -110 && p[0] < w+110 && p[1] > -45 && p[1] < h+160) objects.push({p,object});
+    }
+  }
+  objects.sort((a,b) => a.p[1]-b.p[1]);
+  for (const {p,object} of objects) {
+    const sprite = objectSprite(object);
+    ctx.drawImage(sprite.canvas,p[0]-sprite.x,p[1]-sprite.y,sprite.width,sprite.height);
+  }
+  const shadow = ctx.createRadialGradient(actor[0],actor[1]-51,16,actor[0],actor[1]-51,156);
+  shadow.addColorStop(0,'#040704d0');
+  shadow.addColorStop(1,'#04070400');
+  ctx.fillStyle=shadow;
+  ctx.fillRect(actor[0]-156,actor[1]-207,312,312);
+  if (inWater(player.x,player.y)) {
+    renderMount(ctx,{x:actor[0],y:actor[1],scale:MOUNT_SCALE,yaw:player.yaw,view:camera.yaw,
+      gait:player.gait,movement:clamp(player.speed/10,0,1),clock:worldTime,outfit:equipped,reflection:true,tilt:TILT});
+  }
+  for (const particle of effects) {
+    const i = 1-particle.age/particle.life;
+    const p = project(particle.x,particle.y,particle.h);
+    const color = trailColors[clamp(Math.floor(i*6),0,5)];
+    ctx.globalAlpha = i*.8 + .12;
+    glyph(ctx,particle.rune,p[0],p[1],8+i*10,color,particle.rune!=='.');
+    if (particle.wet) glyph(ctx,'=',p[0]+(particle.age*12),p[1]+2,12,'#89a89a');
+  }
+  ctx.globalAlpha = 1;
+  drawCreatures(ctx,project);
+  drawRider();
+  drawCombatEffects(riderCtx,project);
+}
+
+const creatures = {
+  slime: {hp:120,speed:2.8,gold:5,xp:12,color:'#b8da8d',shade:'#659d52',size:9.2,art:[
+    '    oOOo    ',
+    '  oOOOOOOo  ',
+    ' oOOoOOoOOo ',
+    'oOOOOOOOOOOo',
+    ' ooOOOOOOoo ',
+    '  oooooooo  '
+  ]},
+  wolf: {hp:210,speed:3.45,gold:9,xp:22,color:'#d2c9ac',shade:'#858982',size:8.7,art:[
+    '          W W  ',
+    '         WWWW  ',
+    'WW      WWWWWW ',
+    ' WWWWWWWWWWWWWW',
+    '  WWWWWWWWWW   ',
+    '   WWW   WWW   ',
+    '  WW      WW   ',
+    '  W        W   '
+  ]},
+  skeleton: {hp:290,speed:2.2,gold:13,xp:32,color:'#ede0bd',shade:'#a09475',size:8.1,art:[
+    '     ###     ',
+    '    # # #    ',
+    '    #####    ',
+    '     # #     ',
+    '  # ##### #  ',
+    '   #######   ',
+    '  # ##### #  ',
+    ' #    #    # ',
+    '     ###     ',
+    '    #   #    ',
+    '    #   #    ',
+    '   ##   ##   '
+  ]}
+};
+
+const OPENING_SECONDS = 20;
+const FIRST_APPROACH_SECONDS = 12.5;
+const CONTACT_GRACE_SECONDS = 2;
+const CONTACT_INTERVAL_SECONDS = 1.2;
+const CONTACT_DAMAGE = 5;
+const FIRST_SPAWN_DELAY = 1.05;
+const SPAWN_DISTANCE_RATIO = .67;
+const battle = {
+  hp:100,gold:0,xp:0,kills:0,hurt:0,stop:0,spawnIn:FIRST_SPAWN_DELAY,spawns:0,
+  elapsed:0,firstSlimeDefeated:false,contactReadyAt:null,contactReadyWallTime:null,
+  ended:false,swing:null,cycle:[],mobs:[],loot:[],sparks:[],numbers:[]
+};
+const REACH = 8.9;
+const SWING_TIME = .49;
+const HIT_TIME = .13;
+
+function syncCombatHud() {
+  byId('health').value = battle.hp;
+  byId('health-number').textContent = battle.hp+' / 100 HP';
+  byId('gold').textContent = battle.gold;
+  byId('xp').textContent = battle.xp;
+  byId('kills').textContent = battle.kills;
+}
+
+function nextCreature() {
+  if (battle.spawns === 0) return 'slime';
+  if (!battle.cycle.length) {
+    battle.cycle = ['slime','wolf','skeleton'];
+    for (let index=battle.cycle.length-1;index>0;index--) {
+      const swap = Math.floor(Math.random()*(index+1));
+      [battle.cycle[index],battle.cycle[swap]] = [battle.cycle[swap],battle.cycle[index]];
+    }
+  }
+  return battle.cycle.pop();
+}
+
+function spawnCreature(wallTime) {
+  // Place the centre just past an edge and check the distance in screen space.
+  const c = Math.cos(camera.yaw), s = Math.sin(camera.yaw);
+  const groundY = mountGroundY();
+  const sideX = world.w*.5+22;
+  const minimumGap = world.w*SPAWN_DISTANCE_RATIO;
+  const first = battle.spawns===0;
+  const firstEdges = [[sideX,world.w*.46],[-sideX,world.w*.46],
+    [sideX,-world.w*.65],[-sideX,-world.w*.65]];
+  for (let attempt=0;attempt<(first?firstEdges.length:16);attempt++) {
+    let screenX,screenY;
+    if (first) {
+      [screenX,screenY] = firstEdges[attempt];
+    } else {
+      const side = Math.random()<.5 ? -1 : 1;
+      if (Math.random()<.76) {
+        screenX=sideX*side;
+        screenY=Math.random()*world.h-groundY;
+      } else {
+        screenX=(Math.random()-.5)*world.w*.83;
+        screenY=side<0 ? -groundY-28 : world.h-groundY+28;
+      }
+    }
+    if (Math.hypot(screenX,screenY)<minimumGap ||
+        Math.hypot(screenX,screenY+groundY-world.h*.5)<minimumGap) continue;
+    const horizontal = screenX/WORLD_SCALE, depth = -screenY/(WORLD_SCALE*TILT);
+    const x = camera.x+horizontal*c+depth*s, y = camera.y-horizontal*s+depth*c;
+    if (inWater(x,y)) continue;
+    const kind = nextCreature(), spec = creatures[kind];
+    const distance = Math.hypot(x-player.x,y-player.y);
+    // Time the first approach to the attack radius, even after a delayed frame.
+    const speed = first ? Math.min(spec.speed,(distance-REACH)/FIRST_APPROACH_SECONDS) : spec.speed;
+    battle.mobs.push({kind,spec,x,y,hp:spec.hp,vx:0,vy:0,flash:0,step:first?0:Math.random()*TAU,
+      face:screenX<0?1:-1,speed,spawnedAt:wallTime,walked:0,first});
+    battle.spawns++;
+    return true;
+  }
+  return false;
+}
+
+function updateSpawns(dt,wallTime) {
+  // Unlock later enemies only when the first slime is defeated.
+  if (battle.spawns>0 && !battle.firstSlimeDefeated) return;
+  const capacity = battle.elapsed<OPENING_SECONDS ? 1 : 8;
+  if (battle.mobs.length>=capacity) return;
+  battle.spawnIn-=dt;
+  if (battle.spawnIn<=0) {
+    battle.spawnIn=spawnCreature(wallTime) ? Math.max(3.8,6.5-battle.kills*.12)+Math.random()*.75 : .2;
+  }
+}
+
+function particles(x,y,h,count,chars,tones,power=1) {
+  for (let i=0;i<count;i++) {
+    const dir = Math.random()*TAU, speed = (.8+Math.random()*5.5)*power;
+    battle.sparks.push({x,y,h,dx:Math.cos(dir)*speed,dy:Math.sin(dir)*speed,dz:1.2+Math.random()*3.2,
+      age:0,life:.35+Math.random()*.51,char:chars[i%chars.length],color:tones[i%tones.length]});
+  }
+}
+
+function spray(x,y,side) {
+  const colors = ['#aecdc4','#749b96','#d1deca'];
+  const direction = player.yaw + Math.PI*.5*Math.sign(side);
+  for (let i=0;i<8;i++) {
+    const arc = direction+Math.random()*1.58-.79;
+    const speed = 1.6+Math.random()*4.8;
+    battle.sparks.push({x,y,h:.06,dx:Math.sin(arc)*speed,dy:Math.cos(arc)*speed,dz:1.5+Math.random()*3.7,
+      age:0,life:.31+Math.random()*.31,char:i%2 ? '-' : '=',color:colors[i%3]});
+  }
+}
+
+function floating(x,y,h,text,color) {
+  battle.numbers.push({x,y,h,text,color,age:0,life:1.07});
+}
+
+function beginAttack() {
+  advanceRide(performance.now());
+  if (craftOpen || battle.ended || battle.swing || battle.stop>0) return;
+  let closest=null, distance=REACH+.85;
+  for (const mob of battle.mobs) {
+    const range = Math.hypot(mob.x-player.x,mob.y-player.y);
+    if (range<distance) { closest=mob; distance=range; }
+  }
+  const yaw = closest ? Math.atan2(closest.x-player.x,closest.y-player.y) : player.yaw;
+  battle.swing = {yaw,age:0,landed:false};
+  byId('attack').setAttribute('data-swing','');
+  particles(player.x+Math.sin(yaw)*2,player.y+Math.cos(yaw)*2,2.5,7,'/\\X*',['#e2b779','#f8dfa3','#fff3d4'],.6);
+}
+
+function strike(swing) {
+  for (const [index,mob] of battle.mobs.entries()) {
+    const dx = mob.x-player.x, dy = mob.y-player.y;
+    const distance = Math.hypot(dx,dy);
+    if (distance>REACH) continue;
+    const direction = distance>.01 ? Math.atan2(dx,dy) : swing.yaw+index*2.399963;
+    mob.vx = Math.sin(direction)*22;
+    mob.vy = Math.cos(direction)*22;
+    if (distance>2 && Math.abs(angleDelta(swing.yaw,direction))>1.22) continue;
+    const damage = 120;
+    mob.hp = Math.max(0,mob.hp-damage);
+    mob.flash = .34;
+    battle.stop = .2;
+    floating(mob.x,mob.y,3.15,'-'+damage,'#fffcef');
+    particles(mob.x,mob.y,1.6,15,'*/\\X',['#fffdf2','#f1d3a0','#d08b57']);
+  }
+  for (let i=battle.mobs.length-1;i>=0;i--) {
+    const mob = battle.mobs[i];
+    if (mob.hp) continue;
+    particles(mob.x,mob.y,1,27,'*',['#ffedc3','#e7bc73',mob.spec.color],1.33);
+    battle.loot.push({x:mob.x,y:mob.y,gold:mob.spec.gold,xp:mob.spec.xp,age:0});
+    battle.kills++;
+    if (mob.first) battle.firstSlimeDefeated=true;
+    battle.mobs.splice(i,1);
+  }
+  syncCombatHud();
+}
+
+function endRide() {
+  battle.ended = true;
+  clearRideControls();
+  byId('hud').inert = true;
+  byId('hud').setAttribute('data-craft','');
+  byId('run-summary').textContent = battle.kills+' kills  /  '+battle.gold+' gold  /  '+battle.xp+' XP';
+  byId('game-over').hidden = false;
+  byId('restart').focus({preventScroll:true});
+}
+
+function restartRide() {
+  resetRideClock();
+  Object.assign(battle,{hp:100,gold:0,xp:0,kills:0,hurt:0,stop:0,spawnIn:FIRST_SPAWN_DELAY,spawns:0,
+    elapsed:0,firstSlimeDefeated:false,contactReadyAt:null,contactReadyWallTime:null,ended:false,swing:null});
+  for (const list of [battle.cycle,battle.mobs,battle.loot,battle.sparks,battle.numbers,effects]) list.length=0;
+  Object.assign(player,startPose,{speed:0,gait:0,feet:[false,false,false,false]});
+  Object.assign(camera,{x:startPose.x,y:startPose.y,yaw:.045});
+  worldTime=0;
+  worldFocus='Southbank';
+  byId('region').textContent=worldFocus;
+  byId('attack').removeAttribute('data-swing');
+  byId('game-over').hidden=true;
+  byId('hud').inert=false;
+  byId('hud').removeAttribute('data-craft');
+  clearRideControls();
+  syncCombatHud();
+  updateGrid();
+  drawWorld();
+  byId('attack').focus({preventScroll:true});
+}
+
+function resolvePlayerContact(wallTime) {
+  if (battle.contactReadyAt===null) {
+    battle.contactReadyAt=battle.elapsed+CONTACT_GRACE_SECONDS;
+    battle.contactReadyWallTime=wallTime+CONTACT_GRACE_SECONDS;
+    return;
+  }
+  // Catch-up steps share one wall timestamp, preventing damage bursts after a stall.
+  if (battle.elapsed<battle.contactReadyAt || wallTime<battle.contactReadyWallTime) return;
+  battle.contactReadyAt=battle.elapsed+CONTACT_INTERVAL_SECONDS;
+  battle.contactReadyWallTime=wallTime+CONTACT_INTERVAL_SECONDS;
+  battle.hp = Math.max(0,battle.hp-CONTACT_DAMAGE);
+  battle.hurt = CONTACT_INTERVAL_SECONDS;
+  particles(player.x,player.y,1.1,13,'*/X',['#f3d3ae','#e09b77','#af6048']);
+  floating(player.x,player.y,2.5,'-'+CONTACT_DAMAGE,'#ffc1a0');
+  syncCombatHud();
+  if (battle.hp===0) endRide();
+}
+
+function updateSparks(dt) {
+  for (let i=battle.sparks.length-1;i>=0;i--) {
+    const spark = battle.sparks[i];
+    spark.age+=dt;
+    spark.x+=spark.dx*dt;
+    spark.y+=spark.dy*dt;
+    spark.h+=spark.dz*dt;
+    spark.dz-=12*dt;
+    if (spark.age>=spark.life || spark.h<-.08) battle.sparks.splice(i,1);
+  }
+  for (let i=battle.numbers.length-1;i>=0;i--) {
+    const number = battle.numbers[i];
+    number.age+=dt;
+    if (number.age>=number.life) battle.numbers.splice(i,1);
+  }
+}
+
+function updateBattle(dt, wallTime) {
+  updateSparks(dt);
+  if (battle.ended) return;
+  const frozen = battle.stop>0;
+  battle.stop = Math.max(0,battle.stop-dt);
+  if (battle.swing) {
+    const swing = battle.swing;
+    swing.age += dt*(frozen ? .19 : 1);
+    if (!swing.landed && swing.age>=HIT_TIME) {
+      swing.landed=true;
+      strike(swing);
+    }
+    if (swing.age>=SWING_TIME) {
+      battle.swing=null;
+      byId('attack').removeAttribute('data-swing');
+    }
+  }
+  for (const mob of battle.mobs) mob.flash = Math.max(0,mob.flash-dt);
+  if (frozen || battle.stop>0) return;
+  battle.hurt = Math.max(0,battle.hurt-dt);
+  updateWorld(dt);
+  battle.elapsed+=dt;
+  updateSpawns(dt,wallTime);
+  let touching = false;
+  for (let i=battle.mobs.length-1;i>=0;i--) {
+    const mob = battle.mobs[i];
+    const dx = player.x-mob.x, dy = player.y-mob.y;
+    const distance = Math.hypot(dx,dy);
+    if (distance>92 && !mob.first) {
+      battle.mobs.splice(i,1);
+      continue;
+    }
+    const push = Math.hypot(mob.vx,mob.vy);
+    if (push>.34) {
+      mob.x+=mob.vx*dt;
+      mob.y+=mob.vy*dt;
+      mob.vx*=Math.exp(-dt*7.3);
+      mob.vy*=Math.exp(-dt*7.3);
+    } else {
+      const walkBudget = Math.max(0,(wallTime-mob.spawnedAt)*mob.speed-mob.walked);
+      const stride = distance>1.78 ?
+        Math.min(distance-1.78,mob.speed*dt*(inWater(mob.x,mob.y)?.74:1),walkBudget) : 0;
+      mob.walked+=stride;
+      mob.x+=dx/Math.max(distance,.01)*stride;
+      mob.y+=dy/Math.max(distance,.01)*stride;
+      mob.step+=stride*2.28;
+    }
+    const cross = dx*Math.cos(camera.yaw)-dy*Math.sin(camera.yaw);
+    if (Math.abs(cross)>.30) mob.face = cross>0 ? 1 : -1;
+    const contactX = player.x-mob.x, contactY = player.y-mob.y;
+    const u = contactX*Math.sin(player.yaw)+contactY*Math.cos(player.yaw);
+    const v = contactX*Math.cos(player.yaw)-contactY*Math.sin(player.yaw);
+    if ((u/5.23)**2+(v/2.77)**2<=1) touching=true;
+  }
+  if (touching) resolvePlayerContact(wallTime);
+  if (battle.ended) return;
+  for (let i=battle.loot.length-1;i>=0;i--) {
+    const loot = battle.loot[i];
+    loot.age+=dt;
+    const dx=player.x-loot.x, dy=player.y-loot.y, distance=Math.hypot(dx,dy);
+    if (loot.age>.38 && distance<11) {
+      const pull = Math.min(distance,dt*19)/Math.max(distance,.01);
+      loot.x+=dx*pull;
+      loot.y+=dy*pull;
+      if (distance<2.55) {
+        battle.gold+=loot.gold;
+        battle.xp+=loot.xp;
+        floating(player.x,player.y,3.62,'+'+loot.gold+' gold / +'+loot.xp+' XP','#f7de99');
+        battle.loot.splice(i,1);
+        syncCombatHud();
+      }
+    } else if (loot.age>32) battle.loot.splice(i,1);
+  }
+}
+
+function drawCreatures(ctx,project) {
+  for (const loot of battle.loot) {
+    const p=project(loot.x,loot.y,.56+Math.sin(worldTime*6)*.16);
+    glyph(ctx,'*',p[0]-13,p[1]-3,15,'#e5a75b',true);
+    glyph(ctx,'$',p[0],p[1],24,'#ffd299',true);
+    glyph(ctx,'+',p[0]+17,p[1]+4,15,'#d0ad6b');
+  }
+  const visible = battle.mobs.map(mob => ({mob,p:project(mob.x,mob.y)}))
+    .filter(({p}) => p[0]>-106 && p[0]<world.w+106 && p[1]>-26 && p[1]<world.h+131)
+    .sort((a,b) => a.p[1]-b.p[1]);
+  for (const {mob,p} of visible) {
+    const {art,size,color,shade}=mob.spec;
+    const width=art[0].length;
+    const pulse=Math.sin(mob.step);
+    const hit=mob.flash>0;
+    const bob=pulse*(mob.kind==='slime'?3.2:2);
+    const pivot=p[1]-art.length*size*.76+bob;
+    for (let row=0;row<art.length;row++) {
+      for (let col=0;col<art[row].length;col++) {
+        const char=art[row][col];
+        if (char===' ') continue;
+        const stretch=mob.kind==='slime' ? 1+pulse*.09*(row/art.length) : 1;
+        const foot=row>=art.length-2 && mob.kind!=='slime' ? pulse*2*(col<width/2 ? 1 : -1) : 0;
+        const x=p[0]+((col-(width-1)/2)*mob.face*stretch)*size*.79+foot;
+        const y=pivot+row*size*.80;
+        glyph(ctx,char,x,y,size*1.42,hit?'#ffffff':(row<art.length*.65?color:shade),hit);
+      }
+    }
+    const count=Math.ceil(mob.hp/mob.spec.hp*6);
+    ctx.fillStyle='#080a07';
+    ctx.fillRect(p[0]-29,pivot-24,58,30);
+    textAt(ctx,mob.kind.toUpperCase(),p[0],pivot-17,10,hit?'#ffffff':color);
+    textAt(ctx,'[######]',p[0],pivot-5,12,'#595a47');
+    textAt(ctx,' '+ '#'.repeat(count)+' '.repeat(7-count),p[0],pivot-5,12,hit?'#ffffff':'#dbb97e');
+  }
+}
+
+function drawCombatEffects(ctx,project) {
+  const swing=battle.swing;
+  if (swing) {
+    const progress=clamp(swing.age/.37,0,1);
+    const leading=mix(-1.34,1.39,progress);
+    const opacity=1-clamp((swing.age-.28)/.21,0,1);
+    const chars='/\\X*';
+    for (let i=0;i<18;i++) {
+      const angle=swing.yaw+leading-i*.08;
+      const r=6.65+(i%3)*.44;
+      const p=project(player.x+Math.sin(angle)*r,player.y+Math.cos(angle)*r,2.49+i*.043);
+      ctx.globalAlpha=opacity*(1-i*.034);
+      glyph(ctx,chars[i%4],p[0],p[1],23-i*.39,i<7?'#fff6d7':'#e9b46d',i<8);
+    }
+  }
+  for (const spark of battle.sparks) {
+    const p=project(spark.x,spark.y,spark.h);
+    const fade=1-spark.age/spark.life;
+    ctx.globalAlpha=fade;
+    glyph(ctx,spark.char,p[0],p[1],9+fade*10,spark.color,fade>.77 && spark.char==='*');
+  }
+  ctx.globalAlpha=1;
+  for (const number of battle.numbers) {
+    const p=project(number.x,number.y,number.h+number.age*1.5);
+    const width=number.text.length*10+10;
+    ctx.globalAlpha=1-clamp((number.age-.54)/.53,0,1);
+    ctx.fillStyle='#070806e8';
+    ctx.fillRect(p[0]-width*.5,p[1]-11,width,20);
+    textAt(ctx,number.text,p[0],p[1],17,number.color);
+  }
+  ctx.globalAlpha=1;
+}
+
+byId('attack').addEventListener('click',beginAttack);
+byId('restart').addEventListener('click',restartRide);
+
+const previewView = { angle: 1.08, zoom: 1, panX: 0, panY: 0, clock: 0 };
+const previewPointers = new Map();
+let previewWait = 0;
+let pinch = null;
+
+function drawPreview(dt) {
+  previewWait = Math.max(0,previewWait-dt);
+  previewView.clock += dt;
+  if (!reducedMotion.matches && !previewPointers.size && previewWait === 0) {
+    previewView.angle = (previewView.angle + dt*.4) % TAU;
+  }
+  const ctx = previewCtx;
+  const {w,h} = preview;
+  ctx.fillStyle='#050705';
+  ctx.fillRect(0,0,w,h);
+  const scale = Math.min(w*.148,h*.176)*previewView.zoom;
+  const x = w*.5+previewView.panX, y = h*.53+scale*1.65+previewView.panY;
+
+  for (let row=-3;row<=3;row++) {
+    for (let col=-12;col<=12;col++) {
+      const radius = (col/12)**2+(row/3.4)**2;
+      if (radius < 1 && noise(col,row,91)>.25) {
+        glyph(ctx,col%5===0?'+':'.',x+col*scale*.20,y+row*scale*.13,scale*.23,
+          radius < .6 ? '#414438' : '#292f27');
+      }
+    }
+  }
+  renderMount(ctx,{x,y,scale,yaw:previewView.angle,view:0,gait:0,movement:0,clock:previewView.clock,
+    outfit:draft,focus:activeTab,tilt:.55});
+}
+
+function selectTab(name, setFocus = false) {
+  activeTab = name;
+  const list = byId('tabs');
+  Array.from(list.children).forEach(button => {
+    const chosen = button.dataset.tab === name;
+    button.setAttribute('aria-selected',String(chosen));
+    button.tabIndex = chosen ? 0 : -1;
+    if (chosen) {
+      byId('equipment-preview').setAttribute('aria-labelledby',button.id);
+      if (setFocus) button.focus();
+    }
+  });
+  byId('preview-title').textContent = name === 'Look' ? 'MOUNT PREVIEW' : name.toUpperCase() + ' PREVIEW';
+}
+
+for (const name of tabs) {
+  const button = document.createElement('button');
+  button.id = 'tab-' + name.toLowerCase();
+  button.textContent = name;
+  button.dataset.tab = name;
+  button.setAttribute('role','tab');
+  button.setAttribute('aria-controls','equipment-preview');
+  button.addEventListener('click',() => selectTab(name));
+  byId('tabs').append(button);
+}
+byId('tabs').addEventListener('keydown',event => {
+  const step = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+  if (!step && event.key !== 'Home' && event.key !== 'End') return;
+  event.preventDefault();
+  const index = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length-1 : (tabs.indexOf(activeTab)+step+tabs.length)%tabs.length;
+  selectTab(tabs[index],true);
+});
+
+for (const [index,[name, sampleText, tone]] of materials.entries()) {
+  const button = document.createElement('button');
+  if (sampleText) {
+    const sampleChip = document.createElement('span');
+    sampleChip.className = 'sample';
+    sampleChip.setAttribute('aria-hidden','true');
+    sampleChip.textContent = sampleText;
+    button.append(sampleChip);
+  }
+  button.append(document.createTextNode(name));
+  button.style.setProperty('--tone',tone);
+  button.addEventListener('click',() => { draft.material=index; updateCraft(); });
+  byId('materials').append(button);
+}
+for (const [index,[symbol,tone]] of runes.entries()) {
+  const button = document.createElement('button');
+  button.textContent = symbol;
+  button.setAttribute('aria-label','Equip rune ' + symbol);
+  button.style.setProperty('--tone',tone);
+  button.draggable = true;
+  button.addEventListener('click',() => setRune(index));
+  button.addEventListener('dragstart',event => {
+    event.dataTransfer.setData('text/plain',String(index));
+    event.dataTransfer.effectAllowed = 'copy';
+  });
+  byId('runes').append(button);
+}
+
+function setRune(index) {
+  draft.rune = index;
+  updateCraft();
+}
+
+const slot = byId('slot');
+slot.addEventListener('click',() => setRune(-1));
+slot.addEventListener('dragover',event => {
+  event.preventDefault();
+  event.dataTransfer.dropEffect = 'copy';
+  slot.setAttribute('data-drop','');
+});
+slot.addEventListener('dragleave',() => slot.removeAttribute('data-drop'));
+slot.addEventListener('drop',event => {
+  event.preventDefault();
+  slot.removeAttribute('data-drop');
+  const value = event.dataTransfer.getData('text/plain');
+  if (/^\d+$/.test(value) && runes[Number(value)]) setRune(Number(value));
+});
+
+function updateCraft() {
+  Array.from(byId('materials').children).forEach((button,index) => button.setAttribute('aria-pressed',String(index===draft.material)));
+  Array.from(byId('runes').children).forEach((button,index) => button.setAttribute('aria-pressed',String(index===draft.rune)));
+  byId('metal').textContent = 'Metal: ' + materials[draft.material][0];
+  const rune = runes[draft.rune];
+  byId('rune-count').textContent = rune ? 'Runes: 1 / 1' : 'Runes: 0 / 0';
+  byId('enchantment').textContent = rune ? 'Hoof glow: '+rune[0] : 'no enchantments';
+  slot.textContent = rune ? '[ '+rune[0]+' ]' : '[ ]';
+  slot.style.color = rune ? rune[1] : '';
+  slot.setAttribute('aria-label',rune ? 'Clear rune '+rune[0] : 'Empty enchant slot. Drop a rune here.');
+}
+
+function clearRideControls() {
+  keys.clear();
+  touchDirections.clear();
+  for (const button of document.querySelectorAll('[data-held]')) button.removeAttribute('data-held');
+}
+
+function toggleCraft(open = !craftOpen) {
+  advanceRide(performance.now());
+  if (battle.ended) return;
+  craftOpen = open;
+  clearRideControls();
+  previewPointers.clear();
+  pinch = null;
+  const craft = byId('craft'), hud = byId('hud');
+  craft.hidden = !open;
+  hud.inert = open;
+  hud.toggleAttribute('data-craft',open);
+  if (open) {
+    draft = {...equipped};
+    selectTab('Look');
+    updateCraft();
+    Object.assign(previewView,{angle:1.08,zoom:1,panX:0,panY:0});
+    previewWait = 0;
+    resize();
+    drawPreview(0);
+    byId('close-craft').focus({preventScroll:true});
+  } else {
+    drawWorld();
+    byId('open-craft').focus({preventScroll:true});
+  }
+}
+
+byId('open-craft').addEventListener('click',() => toggleCraft(true));
+byId('close-craft').addEventListener('click',() => toggleCraft(false));
+let toastTimer;
+byId('save').addEventListener('click',() => {
+  equipped = {...draft};
+  let saved = true;
+  try { localStorage.setItem(storageKey,JSON.stringify(equipped)); }
+  catch { saved=false; }
+  toggleCraft(false);
+  const toast = byId('toast');
+  toast.textContent = saved ? 'Loadout saved' : 'Loadout applied for this ride';
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.hidden=true; },2400);
+});
+
+function zoomBy(multiplier) {
+  previewView.zoom = clamp(previewView.zoom*multiplier,.68,2.07);
+}
+byId('zoom-in').addEventListener('click',() => zoomBy(1.19));
+byId('zoom-out').addEventListener('click',() => zoomBy(1/1.19));
+
+function turn(amount) {
+  previewView.angle = (previewView.angle + amount) % TAU;
+  previewWait = 2.3;
+}
+
+previewCanvas.tabIndex = 0;
+previewCanvas.addEventListener('contextmenu',event => event.preventDefault());
+previewCanvas.addEventListener('wheel',event => {
+  event.preventDefault();
+  zoomBy(Math.exp(-clamp(event.deltaY,-120,120)*.0026));
+},{passive:false});
+previewCanvas.addEventListener('keydown',event => {
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault();
+    turn(event.key==='ArrowLeft' ? -.18 : .18);
+  } else if (event.key === '+' || event.key === '=' || event.key === '-') {
+    event.preventDefault();
+    zoomBy(event.key==='-' ? 1/1.19 : 1.19);
+  }
+});
+
+function pinchDistance() {
+  const [a,b] = Array.from(previewPointers.values());
+  return a && b ? Math.hypot(a.x-b.x,a.y-b.y) : null;
+}
+
+function trackPreview(id, x, y, mode) {
+  previewPointers.set(id,{x,y,mode});
+  pinch = pinchDistance();
+}
+
+function movePreview(id, x, y) {
+  const previous = previewPointers.get(id);
+  if (!previous) return;
+  const dx = x-previous.x, dy = y-previous.y;
+  previewPointers.set(id,{x,y,mode:previous.mode});
+  if (previewPointers.size > 1) {
+    const next = pinchDistance();
+    if (pinch > 0 && next > 0) zoomBy(next/pinch);
+    pinch=next;
+  } else if (previous.mode === 'pan') {
+    previewView.panX = clamp(previewView.panX+dx*1.35,-preview.w*.46,preview.w*.46);
+    previewView.panY = clamp(previewView.panY+dy*1.35,-preview.h*.45,preview.h*.45);
+  } else {
+    turn(dx*.018);
+  }
+}
+
+if (window.PointerEvent) {
+  previewCanvas.addEventListener('pointerdown',event => {
+    event.preventDefault();
+    previewCanvas.focus({preventScroll:true});
+    previewCanvas.setPointerCapture(event.pointerId);
+    trackPreview(event.pointerId,event.clientX,event.clientY,event.button===1 || event.shiftKey ? 'pan' : 'turn');
+  });
+  previewCanvas.addEventListener('pointermove',event => movePreview(event.pointerId,event.clientX,event.clientY));
+  for (const eventName of ['pointerup','pointercancel','lostpointercapture']) {
+    previewCanvas.addEventListener(eventName,event => {
+      previewPointers.delete(event.pointerId);
+      pinch = pinchDistance();
+    });
+  }
+} else {
+  previewCanvas.addEventListener('touchstart',event => {
+    event.preventDefault();
+    for (const touch of Array.from(event.changedTouches)) trackPreview(touch.identifier,touch.clientX,touch.clientY,'turn');
+  },{passive:false});
+  previewCanvas.addEventListener('touchmove',event => {
+    event.preventDefault();
+    for (const touch of Array.from(event.changedTouches)) movePreview(touch.identifier,touch.clientX,touch.clientY);
+  },{passive:false});
+  for (const eventName of ['touchend','touchcancel']) previewCanvas.addEventListener(eventName,event => {
+    for (const touch of Array.from(event.changedTouches)) previewPointers.delete(touch.identifier);
+    pinch=pinchDistance();
+  });
+}
+
+const keyDirections = {
+  w:'up',arrowup:'up',a:'left',arrowleft:'left',s:'down',arrowdown:'down',d:'right',arrowright:'right'
+};
+window.addEventListener('keydown',event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  const key = event.key.toLowerCase();
+  if (battle.ended) {
+    if (key==='tab') { event.preventDefault(); byId('restart').focus(); }
+    return;
+  }
+  if (!craftOpen && (key === ' ' || key === 'j')) {
+    event.preventDefault();
+    if (!event.repeat) beginAttack();
+    return;
+  }
+  if (key === 'k' || (key === 'escape' && craftOpen)) {
+    event.preventDefault();
+    if (!event.repeat) toggleCraft();
+    return;
+  }
+  if (craftOpen && key === 'tab') {
+    const focusable = Array.from(byId('craft').querySelectorAll('button, canvas')).filter(item => item.tabIndex>=0);
+    const first = focusable[0],last = focusable[focusable.length-1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault(); last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault(); first.focus();
+    }
+  }
+  if (!craftOpen && keyDirections[key]) {
+    event.preventDefault();
+    if (!keys.has(key)) {
+      advanceRide(performance.now());
+      keys.add(key);
+    }
+  }
+});
+window.addEventListener('keyup',event => {
+  const key = event.key.toLowerCase();
+  if (keys.has(key)) {
+    advanceRide(performance.now());
+    keys.delete(key);
+  }
+});
+function resetRideClock() {
+  clearRideControls();
+  previousRide=performance.now();
+  simulationRemainder=0;
+}
+window.addEventListener('blur',resetRideClock);
+document.addEventListener('visibilitychange',resetRideClock);
+
+function refreshDirections() {
+  for (const button of document.querySelectorAll('[data-direction]')) {
+    button.toggleAttribute('data-held',Array.from(touchDirections.values()).includes(button.dataset.direction));
+  }
+}
+
+for (const button of document.querySelectorAll('[data-direction]')) {
+  const direction = button.dataset.direction;
+  if (window.PointerEvent) {
+    button.addEventListener('pointerdown',event => {
+      event.preventDefault();
+      button.setPointerCapture(event.pointerId);
+      advanceRide(performance.now());
+      touchDirections.set(event.pointerId,direction);
+      refreshDirections();
+    });
+    for (const eventName of ['pointerup','pointercancel','lostpointercapture']) {
+      button.addEventListener(eventName,event => {
+        if (touchDirections.has(event.pointerId)) advanceRide(performance.now());
+        touchDirections.delete(event.pointerId);
+        refreshDirections();
+      });
+    }
+  } else {
+    button.addEventListener('touchstart',event => {
+      event.preventDefault();
+      advanceRide(performance.now());
+      for (const touch of Array.from(event.changedTouches)) touchDirections.set(touch.identifier,direction);
+      refreshDirections();
+    },{passive:false});
+    for (const eventName of ['touchend','touchcancel']) button.addEventListener(eventName,event => {
+      advanceRide(performance.now());
+      for (const touch of Array.from(event.changedTouches)) touchDirections.delete(touch.identifier);
+      refreshDirections();
+    });
+  }
+}
+
+let previousFrame;
+let previousRender;
+let previousRide;
+let simulationRemainder=0;
+const SIMULATION_STEP = 1/120;
+
+function advanceRide(now) {
+  if (previousRide === undefined) previousRide=now;
+  const elapsed = clamp((now-previousRide)/1000,0,5);
+  previousRide = Math.max(now,previousRide);
+  if (craftOpen || document.hidden) {
+    simulationRemainder=0;
+    return;
+  }
+  simulationRemainder+=elapsed;
+  const steps = Math.floor((simulationRemainder+1e-10)/SIMULATION_STEP);
+  simulationRemainder-=steps*SIMULATION_STEP;
+  const wallTime=now/1000;
+  for (let i=0;i<steps;i++) updateBattle(SIMULATION_STEP,wallTime);
+}
+
+function frame(now) {
+  if (previousFrame === undefined) previousFrame=now;
+  const dt = clamp((now-previousFrame)/1000,0,.08);
+  previousFrame=now;
+  advanceRide(now);
+  if (craftOpen) drawPreview(dt);
+  else {
+    if (previousRender === undefined || now-previousRender >= 25) {
+      drawWorld();
+      updateGrid();
+      previousRender=now;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
